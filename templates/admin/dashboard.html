@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}داشبورد مدیریت کافه{% endblock %}</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazir:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+    <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-brand">
+                <h1>پنل مدیریت کافه</h1>
+            </div>
+
+            <div class="navbar-menu">
+                <div class="navbar-user">
+                    <span id="user-name">در حال بارگذاری...</span>
+                    <button class="btn btn-outline btn-sm" onclick="logout()">خروج</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="admin-layout">
+        <!-- Sidebar -->
+        <aside class="admin-sidebar">
+            <nav class="sidebar-nav">
+                <a href="#dashboard" class="sidebar-link active" data-section="dashboard">
+                    <span class="sidebar-icon">📊</span>
+                    داشبورد
+                </a>
+                <a href="#reservations" class="sidebar-link" data-section="reservations">
+                    <span class="sidebar-icon">📅</span>
+                    رزروها
+                </a>
+                <a href="#menu" class="sidebar-link" data-section="menu">
+                    <span class="sidebar-icon">🍽️</span>
+                    منو
+                </a>
+                <a href="#tables" class="sidebar-link" data-section="tables">
+                    <span class="sidebar-icon">🪑</span>
+                    میزها
+                </a>
+                <a href="#branding" class="sidebar-link" data-section="branding">
+                    <span class="sidebar-icon">🎨</span>
+                    برندینگ
+                </a>
+                <a href="#analytics" class="sidebar-link" data-section="analytics">
+                    <span class="sidebar-icon">📈</span>
+                    تحلیل‌ها
+                </a>
+                <a href="#settings" class="sidebar-link" data-section="settings">
+                    <span class="sidebar-icon">⚙️</span>
+                    تنظیمات
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="admin-main">
+            <!-- Dashboard Section -->
+            <section id="dashboard-section" class="admin-section active">
+                <div class="section-header">
+                    <h2>داشبورد</h2>
+                    <div class="section-actions">
+                        <button class="btn btn-primary" onclick="refreshDashboard()">
+                            <span class="btn-icon">🔄</span>
+                            بروزرسانی
+                        </button>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">📅</div>
+                        <div class="stat-content">
+                            <div class="stat-value" id="total-reservations">-</div>
+                            <div class="stat-label">کل رزروها</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-content">
+                            <div class="stat-value" id="confirmed-reservations">-</div>
+                            <div class="stat-label">رزروهای تایید شده</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">💰</div>
+                        <div class="stat-content">
+                            <div class="stat-value" id="total-revenue">-$</div>
+                            <div class="stat-label">کل درآمد</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">🪑</div>
+                        <div class="stat-content">
+                            <div class="stat-value" id="table-utilization">-%</div>
+                            <div class="stat-label">استفاده از میزها</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3>رزروهای هفتگی</h3>
+                        <canvas id="reservations-chart" width="400" height="200"></canvas>
+                    </div>
+
+                    <div class="chart-card">
+                        <h3>میزهای محبوب</h3>
+                        <div id="popular-tables" class="table-list">
+                            <div class="loading">در حال بارگذاری...</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Reservations Section -->
+            <section id="reservations-section" class="admin-section">
+                <div class="section-header">
+                    <h2>مدیریت رزروها</h2>
+                    <div class="section-actions">
+                        <input type="date" id="reservations-date" class="form-control" style="margin-left: 10px;">
+                        <button class="btn btn-primary" onclick="loadReservations()">
+                            جستجو
+                        </button>
+                    </div>
+                </div>
+
+                <div class="filters-bar">
+                    <select id="status-filter" class="form-control">
+                        <option value="">همه وضعیت‌ها</option>
+                        <option value="PENDING">در انتظار</option>
+                        <option value="CONFIRMED">تایید شده</option>
+                        <option value="CANCELLED">لغو شده</option>
+                        <option value="COMPLETED">تکمیل شده</option>
+                    </select>
+                </div>
+
+                <div id="reservations-list" class="data-table">
+                    <div class="loading">در حال بارگذاری رزروها...</div>
+                </div>
+            </section>
+
+            <!-- Menu Section -->
+            <section id="menu-section" class="admin-section">
+                <div class="section-header">
+                    <h2>مدیریت منو</h2>
+                    <div class="section-actions">
+                        <button class="btn btn-primary" onclick="showAddCategoryModal()">
+                            افزودن دسته
+                        </button>
+                        <button class="btn btn-success" onclick="showAddMenuItemModal()">
+                            افزودن آیتم
+                        </button>
+                    </div>
+                </div>
+
+                <div class="menu-management">
+                    <div class="categories-panel">
+                        <h3>دسته‌بندی‌ها</h3>
+                        <div id="categories-list" class="categories-list">
+                            <div class="loading">در حال بارگذاری...</div>
+                        </div>
+                    </div>
+
+                    <div class="items-panel">
+                        <h3>آیتم‌های منو</h3>
+                        <div id="menu-items-list" class="items-list">
+                            <div class="loading">در حال بارگذاری...</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tables Section -->
+            <section id="tables-section" class="admin-section">
+                <div class="section-header">
+                    <h2>مدیریت میزها</h2>
+                    <div class="section-actions">
+                        <button class="btn btn-primary" onclick="showAddTableModal()">
+                            افزودن میز
+                        </button>
+                        <button class="btn btn-secondary" onclick="loadTableAvailability()">
+                            مشاهده موجودیت
+                        </button>
+                    </div>
+                </div>
+
+                <div id="tables-grid" class="tables-grid">
+                    <div class="loading">در حال بارگذاری میزها...</div>
+                </div>
+            </section>
+
+            <!-- Branding Section -->
+            <section id="branding-section" class="admin-section">
+                <div class="section-header">
+                    <h2>مدیریت برندینگ</h2>
+                    <div class="section-actions">
+                        <button class="btn btn-primary" onclick="showBrandingModal()">
+                            ویرایش تم
+                        </button>
+                    </div>
+                </div>
+
+                <div class="branding-preview">
+                    <div class="theme-preview">
+                        <h3>پیش‌نمایش تم فعلی</h3>
+                        <div class="preview-card">
+                            <button class="btn btn-primary preview-btn">دکمه اصلی</button>
+                            <button class="btn btn-secondary preview-btn">دکمه ثانویه</button>
+                            <p class="preview-text">این یک متن نمونه است برای پیش‌نمایش تم.</p>
+                        </div>
+                    </div>
+
+                    <div class="theme-settings">
+                        <h3>تنظیمات تم</h3>
+                        <div id="theme-settings">
+                            <div class="loading">در حال بارگذاری تنظیمات...</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Analytics Section -->
+            <section id="analytics-section" class="admin-section">
+                <div class="section-header">
+                    <h2>تحلیل‌ها</h2>
+                    <div class="section-actions">
+                        <select id="analytics-period" class="form-control">
+                            <option value="7d">هفته گذشته</option>
+                            <option value="30d" selected>ماه گذشته</option>
+                            <option value="90d">سه ماه گذشته</option>
+                        </select>
+                        <button class="btn btn-primary" onclick="loadAnalytics()">
+                            بروزرسانی
+                        </button>
+                    </div>
+                </div>
+
+                <div class="analytics-grid">
+                    <div class="analytics-card">
+                        <h3>آمار رزرو</h3>
+                        <div id="analytics-reservations" class="analytics-content">
+                            <div class="loading">در حال بارگذاری...</div>
+                        </div>
+                    </div>
+
+                    <div class="analytics-card">
+                        <h3>آمار مشتریان</h3>
+                        <div id="analytics-customers" class="analytics-content">
+                            <div class="loading">در حال بارگذاری...</div>
+                        </div>
+                    </div>
+
+                    <div class="analytics-card">
+                        <h3>عملکرد منو</h3>
+                        <div id="analytics-menu" class="analytics-content">
+                            <div class="loading">در حال بارگذاری...</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings Section -->
+            <section id="settings-section" class="admin-section">
+                <div class="section-header">
+                    <h2>تنظیمات کافه</h2>
+                </div>
+
+                <div class="settings-form">
+                    <form id="cafe-settings-form" data-component="form" data-action="/api/v1/cafes/cafes/{% cafe_id %}/" data-method="PATCH">
+                        <div class="form-group">
+                            <label class="form-label" for="cafe-name">نام کافه</label>
+                            <input type="text" id="cafe-name" name="name" class="form-control" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="cafe-description">توضیحات</label>
+                            <textarea id="cafe-description" name="description" class="form-control" rows="3"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="cafe-address">آدرس</label>
+                            <input type="text" id="cafe-address" name="address" class="form-control" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="cafe-phone">تلفن</label>
+                            <input type="tel" id="cafe-phone" name="phone_number" class="form-control">
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">ذخیره تغییرات</button>
+                    </form>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="modals-container"></div>
+
+    <!-- Scripts -->
+    <script src="{% static 'js/main.js' %}"></script>
+    <script src="{% static 'js/chart.js' %}"></script>
+    <script src="{% static 'js/admin.js' %}"></script>
+
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

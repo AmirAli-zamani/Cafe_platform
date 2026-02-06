@@ -1,0 +1,56 @@
+version: '3.8'
+
+# Testing environment
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: cafe_platform_test
+    environment:
+      - DEBUG=0
+      - SECRET_KEY=django-insecure-test-key
+      - DJANGO_SETTINGS_MODULE=cafe_platform.settings
+      - ALLOWED_HOSTS=localhost,127.0.0.1,app
+      - DB_NAME=cafe_platform_test
+      - DB_USER=cafe_user
+      - DB_PASSWORD=cafe_password
+      - DB_HOST=db
+      - DB_PORT=5432
+      - REDIS_URL=redis://redis:6379/1
+      - EMAIL_BACKEND=django.core.mail.backends.locmem.EmailBackend
+    volumes:
+      - .:/app
+    depends_on:
+      - db
+      - redis
+    networks:
+      - cafe_network
+    command: python manage.py test --verbosity=2
+
+  db:
+    image: postgres:15-alpine
+    container_name: cafe_platform_db_test
+    environment:
+      - POSTGRES_DB=cafe_platform_test
+      - POSTGRES_USER=cafe_user
+      - POSTGRES_PASSWORD=cafe_password
+    volumes:
+      - test_postgres_data:/var/lib/postgresql/data
+    networks:
+      - cafe_network
+    tmpfs:
+      - /var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    container_name: cafe_platform_redis_test
+    networks:
+      - cafe_network
+
+volumes:
+  test_postgres_data:
+
+networks:
+  cafe_network:
+    driver: bridge

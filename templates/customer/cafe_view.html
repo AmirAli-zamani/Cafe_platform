@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>کافه نمونه - مشاهده منو و رزرو</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazir:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+    <link rel="stylesheet" href="{% static 'css/customer.css' %}">
+
+    <style>
+        /* Dynamic theme variables will be applied here */
+        :root {
+            --primary-color: #8B4513;
+            --secondary-color: #D2691E;
+            --accent-color: #FF6B35;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --text-primary: #212529;
+            --text-secondary: #6c757d;
+            --text-light: #f8f9fa;
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --bg-dark: #343a40;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="cafe-header">
+        <div class="container">
+            <div class="header-content">
+                <div class="cafe-info">
+                    <h1 id="cafe-name">در حال بارگذاری...</h1>
+                    <p id="cafe-description">در حال بارگذاری...</p>
+                    <div class="cafe-details">
+                        <span id="cafe-address">📍 آدرس</span>
+                        <span id="cafe-phone">📞 تلفن</span>
+                    </div>
+                </div>
+
+                <div class="header-actions">
+                    <button class="btn btn-outline ripple" onclick="showReservationModal()">
+                        📅 رزرو میز
+                    </button>
+                    <button class="btn btn-primary ripple" onclick="viewCart()">
+                        🛒 سبد خرید (<span id="cart-count">0</span>)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="cafe-nav">
+        <div class="container">
+            <div class="nav-tabs">
+                <button class="nav-tab active" data-section="menu">
+                    🍽️ منو
+                </button>
+                <button class="nav-tab" data-section="reservations">
+                    📅 رزروهای من
+                </button>
+                <button class="nav-tab" data-section="info">
+                    ℹ️ اطلاعات کافه
+                </button>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <main class="cafe-main">
+        <!-- Menu Section -->
+        <section id="menu-section" class="content-section active">
+            <div class="container">
+                <div class="menu-filters">
+                    <div class="filter-group">
+                        <label for="category-filter">دسته‌بندی:</label>
+                        <select id="category-filter" class="form-control">
+                            <option value="">همه دسته‌ها</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label>فیلترهای غذایی:</label>
+                        <div class="dietary-filters">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="vegetarian-filter"> 🌱 گیاهی
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="vegan-filter"> 🌱 وگان
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="gluten-free-filter"> 🌾 بدون گلوتن
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="menu-categories" class="menu-categories">
+                    <!-- Categories will be loaded here -->
+                </div>
+
+                <div id="menu-items" class="menu-items">
+                    <!-- Menu items will be loaded here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Reservations Section -->
+        <section id="reservations-section" class="content-section">
+            <div class="container">
+                <div class="reservations-list">
+                    <h2>رزروهای من</h2>
+                    <div id="user-reservations" class="reservations-grid">
+                        <!-- User reservations will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Info Section -->
+        <section id="info-section" class="content-section">
+            <div class="container">
+                <div class="cafe-info-grid">
+                    <div class="info-card">
+                        <h3>⏰ ساعات کاری</h3>
+                        <div id="working-hours">
+                            <!-- Working hours will be loaded here -->
+                        </div>
+                    </div>
+
+                    <div class="info-card">
+                        <h3>📍 موقعیت</h3>
+                        <div id="cafe-location">
+                            <!-- Location info will be loaded here -->
+                        </div>
+                    </div>
+
+                    <div class="info-card">
+                        <h3>🎨 امکانات</h3>
+                        <div id="cafe-features">
+                            <!-- Cafe features will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Cart Sidebar -->
+    <aside id="cart-sidebar" class="cart-sidebar">
+        <div class="cart-header">
+            <h3>سبد خرید</h3>
+            <button class="cart-close" onclick="closeCart()">✕</button>
+        </div>
+
+        <div id="cart-items" class="cart-items">
+            <!-- Cart items will be loaded here -->
+        </div>
+
+        <div class="cart-footer">
+            <div class="cart-total">
+                <span>مجموع:</span>
+                <span id="cart-total">$0</span>
+            </div>
+            <button class="btn btn-primary btn-block" onclick="checkout()">
+                تسویه حساب
+            </button>
+        </div>
+    </aside>
+
+    <!-- Modals -->
+    <div id="modals-container"></div>
+
+    <!-- Success Animation -->
+    <div id="success-animation" class="success-animation">
+        <div class="success-checkmark"></div>
+        <p>رزرو با موفقیت انجام شد!</p>
+    </div>
+
+    <!-- Scripts -->
+    <script src="{% static 'js/main.js' %}"></script>
+    <script src="{% static 'js/customer.js' %}"></script>
+    <script>
+        // Initialize cafe ID from URL or default
+        const CAFE_ID = {{ cafe_id|default(1) }};
+    </script>
+</body>
+</html>

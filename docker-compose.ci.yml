@@ -1,0 +1,59 @@
+version: '3.8'
+
+# CI/CD environment
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.ci
+    container_name: cafe_platform_ci
+    environment:
+      - DEBUG=0
+      - SECRET_KEY=django-insecure-ci-key
+      - DJANGO_SETTINGS_MODULE=cafe_platform.settings
+      - ALLOWED_HOSTS=localhost,127.0.0.1,app
+      - DB_NAME=cafe_platform_ci
+      - DB_USER=cafe_user
+      - DB_PASSWORD=cafe_password
+      - DB_HOST=db
+      - DB_PORT=5432
+      - REDIS_URL=redis://redis:6379/1
+      - EMAIL_BACKEND=django.core.mail.backends.locmem.EmailBackend
+    volumes:
+      - .:/app
+    depends_on:
+      - db
+      - redis
+    networks:
+      - cafe_network
+    command: sh -c "python manage.py wait_for_db && python manage.py migrate && python manage.py test --verbosity=2 --keepdb"
+
+  db:
+    image: postgres:15-alpine
+    container_name: cafe_platform_db_ci
+    environment:
+      - POSTGRES_DB=cafe_platform_ci
+      - POSTGRES_USER=cafe_user
+      - POSTGRES_PASSWORD=cafe_password
+    volumes:
+      - ci_postgres_data:/var/lib/postgresql/data
+    networks:
+      - cafe_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cafe_user -d cafe_platform_ci"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: cafe_platform_redis_ci
+    networks:
+      - cafe_network
+
+volumes:
+  ci_postgres_data:
+
+networks:
+  cafe_network:
+    driver: bridge

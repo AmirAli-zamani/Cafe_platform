@@ -1,0 +1,41 @@
+# CI/CD Dockerfile
+FROM python:3.12-slim
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    libpq-dev \
+    libjpeg-dev \
+    libpng-dev \
+    curl \
+    wait4ports \
+    && rm -rf /var/lib/apt/lists/*
+
+# Set work directory
+WORKDIR /app
+
+# Install Python dependencies
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy project files
+COPY . .
+
+# Create test database wait script
+RUN echo '#!/bin/bash\n\
+set -e\n\
+echo "Waiting for database..."\n\
+timeout=60\n\
+while ! pg_isready -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" 2>/dev/null; do\n\
+    timeout=$((timeout - 1))\n\
+    if [ $timeout -le 0 ]; then\n\
+        echo "Database connection timeout"\n\
+        exit 1\n\
+    fi\n\
+    sleep 1\n\
+done\n\
+echo "Database is ready!"' > /usr/local/bin/wait_for_db && \
+    chmod +x /usr/local/bin/wait_for_db
+
+# Run tests
+CMD ["python", "manage.py", "test", "--verbosity=2"]
